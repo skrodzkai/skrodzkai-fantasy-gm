@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <style>html,body{margin:0;background:#f4f1ea;overflow:hidden}canvas{display:block}
-#label{position:absolute;left:18px;top:14px;font:600 20px/1.3 system-ui,sans-serif;color:#2b2b2b}
-#sub{position:absolute;left:18px;top:42px;font:14px/1.3 system-ui,sans-serif;color:#555}</style>
+#hdr{position:absolute;left:10px;top:8px;padding:6px 10px;background:rgba(255,255,255,.85);border-radius:6px}
+#label{font:600 20px/1.3 system-ui,sans-serif;color:#2b2b2b}
+#sub{font:14px/1.3 system-ui,sans-serif;color:#555}</style>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="label"></div><div id="sub"></div>
+<div id="hdr"><div id="label"></div><div id="sub"></div></div>
 <script type="module">
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -36,6 +37,11 @@ const MATS = {
   steel:  new THREE.MeshStandardMaterial({ color: 0xc7ccd1, roughness: 0.32, metalness: 0.75 }),
   handle: new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.55, metalness: 0.05 }),
   print:  new THREE.MeshStandardMaterial({ color: 0x4f9e95, roughness: 0.55 }),
+  wood:   new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.8 }),
+  liner:  new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.95 }),
+  tray:   new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.7 }),
+  bamboo: new THREE.MeshStandardMaterial({ color: 0xc89a5b, roughness: 0.75 }),
+  glass:  new THREE.MeshStandardMaterial({ color: 0xbfd8e6, roughness: 0.1, transparent: true, opacity: 0.35 }),
 };
 
 // lights

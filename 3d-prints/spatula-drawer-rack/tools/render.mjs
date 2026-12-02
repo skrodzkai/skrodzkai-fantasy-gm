@@ -36,34 +36,41 @@ const rackWithSpatulas = [
   { url: M + 'spatula_handles.stl', mat: 'handle' },
 ];
 
+const drawer = [
+  { url: M + 'drawer_floor.stl', mat: 'liner' },
+  { url: M + 'drawer_walls.stl', mat: 'wood', opacity: 0.6 },
+  { url: M + 'drawer_tray.stl', mat: 'tray' },
+  { url: M + 'drawer_bamboo.stl', mat: 'bamboo' },
+  { url: M + 'drawer_bowl.stl', mat: 'glass' },
+];
 const VIEWS = {
   '01_hero_with_spatulas': {
-    title: 'Spatula drawer rack - v1 (sizes estimated from your photo)',
+    title: 'Spatula drawer rack - v2 (drawer measured; blade width still estimated)',
     subtitle: 'Blades stand on edge in the left cradle; handles rest in offset saddles on the right. Grid = 50 mm.',
     meshes: rackWithSpatulas,
-    cam: [90, -300, 400], target: [-195, 42, 8], fov: 34,
+    cam: [60, -260, 330], target: [-150, 40, 10], fov: 34,
   },
   '02_rack_only': {
     title: 'Rack only',
     subtitle: 'Blade cradle (left) + handle cradle (right) + two dovetail rails. Grid = 50 mm.',
     meshes: [{ url: M + 'rack.stl', mat: 'rack', edges: true }],
-    cam: [40, -250, 300], target: [-145, 45, 8], fov: 32,
+    cam: [30, -220, 250], target: [-115, 45, 8], fov: 32,
   },
   '03_end_view': {
     title: 'End view of the handle cradle',
-    subtitle: 'Each handle slot is shifted sideways by the neck offset, so offset spatulas pack ~21 mm apart.',
+    subtitle: 'Each handle slot is shifted sideways by the neck offset, so the offset spatulas pack ~22.5 mm apart.',
     meshes: [
       { url: M + 'handle_cradle_in_place.stl', mat: 'rack', edges: true },
       { url: M + 'spatula_steel.stl', mat: 'steel' },
       { url: M + 'spatula_handles.stl', mat: 'handle', opacity: 0.55 },
     ],
-    cam: [600, 45, 28], target: [-150, 45, 28], ortho: 105, grid: false,
+    cam: [600, 40, 30], target: [-150, 40, 30], ortho: 100, grid: false,
   },
   '04_top_view': {
     title: 'Top view',
-    subtitle: 'Rack footprint ~232 x 109 mm; spatulas overhang to ~415 mm long. Grid = 50 mm.',
+    subtitle: 'Rack footprint 180 x 108 mm; spatulas reach ~317 mm long. Grid = 50 mm.',
     meshes: rackWithSpatulas,
-    cam: [-212, 45, 900], target: [-212, 45, 0], up: [0, 1, 0], ortho: 320,
+    cam: [-160, 45, 900], target: [-160, 45, 0], up: [0, 1, 0], ortho: 250,
   },
   '05_print_plate': {
     title: 'Print layout - no supports needed',
@@ -71,6 +78,18 @@ const VIEWS = {
     meshes: [{ url: S + 'plate.stl', mat: 'print', edges: true }],
     cam: [73, -150, 330], target: [73, 58, 15], fov: 32,
     floorCenter: [70, 60],
+  },
+  '06_in_drawer_top': {
+    title: 'In your drawer (top view, drawer front at the bottom)',
+    subtitle: 'Measured: 4.65-5 in free in front of the black tray, 16 in from the right wall to the glass bowl.',
+    meshes: [...drawer, ...rackWithSpatulas],
+    cam: [-272, 92, 900], target: [-272, 92, 0], up: [0, 1, 0], ortho: 410, grid: false, floorColor: 0xb98b5e,
+  },
+  '07_in_drawer': {
+    title: 'In your drawer',
+    subtitle: 'Walls hidden. Handles toward the right wall, scraper at the front - like your mock-up.',
+    meshes: [...drawer.filter((m) => !m.url.includes('walls')), ...rackWithSpatulas],
+    cam: [-430, -280, 430], target: [-150, 60, 0], fov: 36, grid: false, floorColor: 0xb98b5e,
   },
 };
 

@@ -26,13 +26,23 @@
 // What to render / export
 part = "assembled"; // [assembled:Preview - rack with ghost spatulas, rack:Rack only (as it sits in the drawer), blade_cradle:PRINT - blade cradle, handle_cradle:PRINT - handle cradle, rail:PRINT - one rail (print 2), one_piece:PRINT - whole rack as one piece, plate:PRINT - all parts on one plate, test_fit:PRINT - 10 mm test slices of both cradles, spatulas:Ghost spatulas only, blade_cradle_in_place:Blade cradle in drawer position, handle_cradle_in_place:Handle cradle in drawer position, spatula_steel:Ghost blades only, spatula_handles:Ghost handles only, clash:CHECK - rack/spatula overlap (must be empty)]
 
-/* [Drawer limits - used for warnings only] */
-// Height from the drawer floor to whatever is above it when the drawer is closed
-drawer_clearance = 75;
-// Free length along the spatulas (left-right in the drawer)
-zone_length = 460;
-// Free depth front-to-back
-zone_depth = 150;
+/* [Drawer - measured 2026-12-02 from tape photos] */
+// Height from the drawer floor to the top of the drawer side walls (~4 in)
+drawer_clearance = 102;
+// Inside width of the drawer, left wall to right wall (~22.3 in)
+drawer_inner_w = 566;
+// Free depth in front of the black tray, measured at the right wall (~4.65 in; ~5.0 in mid-tray)
+front_to_tray = 118;
+// Free depth in front of the bamboo organizer (~6.1 in)
+front_to_bamboo = 155;
+// Width of the black tray, from the right wall (~12.4 in)
+tray_w = 315;
+// Free length from the right wall to the glass bowl (~16 in)
+zone_length = 406;
+// Gap left between the handle ends and the right wall
+handle_wall_gap = 5;
+// Gap left between the rack and the inside of the drawer front
+front_gap = 2;
 // Printer bed size [X, Y]
 bed = [256, 256];
 
@@ -42,7 +52,7 @@ lean_deg = 0; // [0:1:45]
 // Thickness of the base plate (also the rail thickness)
 base_t = 4;
 // Slot wall thickness
-wall_t = 3.2;
+wall_t = 3.0;
 // Lead-in chamfer on the top inside edge of every slot wall
 chamfer = 1.6;
 // Extra width added to each blade slot (total, not per side)
@@ -70,7 +80,7 @@ blade_end_margin = 12;
 // Handle cradle stops this far short of the handle ends
 handle_end_margin = 25;
 // Base plate extends this far past the outermost slot walls
-margin_y = 3;
+margin_y = 1.5;
 
 /* [Rails and joints] */
 // Rail width
@@ -108,14 +118,15 @@ test_len = 10;
 //   [handle_ctr] optional: height of the handle centre above the blade's edge
 //               when standing. Default = blade_w / 2 (neck centred on blade).
 //
-//  !!! v1 values below are ESTIMATES from a photo, not measurements. !!!
+//  v2 (2026-12-02): lengths and handle thickness read from your tape photos;
+//  BLADE WIDTH and CRANK are still estimates - please measure those.
 // ---------------------------------------------------------------------
 //   name                     blade_len blade_w blade_t neck crank handle_len handle_w handle_t
 SPATULAS = [
-  ["Dark scraper",               135,    55,    1.5,   35,    0,     150,      24,     16],
-  ["Angled-tip spatula",         225,    46,    1.2,   45,   25,     135,      22,     15],
-  ["Slotted spatula",            230,    46,    1.2,   45,   25,     135,      22,     15],
-  ["Round-tip spatula",          235,    44,    1.2,   45,   25,     135,      22,     15],
+  ["Scraper (straight)",         102,    64,    1.5,   25,    0,     100,      24,     17],
+  ["Angled-tip offset spatula",  184,    64,    1.2,   33,   22,     100,      24,     17],
+  ["Slotted offset spatula",     184,    64,    1.2,   33,   22,     100,      24,     17],
+  ["Round-tip offset spatula",   184,    64,    1.2,   33,   22,     100,      24,     17],
 ];
 
 // ======================= derived values ==============================
@@ -174,6 +185,10 @@ bx0 = bx1 - blade_cradle_len;
 TIP = -max([for (i = [0:N-1]) hl(i) + nl(i) + bl(i)]);        // furthest blade tip
 SHORT_TIP = -min([for (i = [0:N-1]) hl(i) + nl(i) + bl(i)]);  // nearest blade tip
 RAIL_LEN = hx0 - bx1;
+zone_depth = front_to_tray;
+// Drawer reference lines in rack coordinates (preview + checks)
+YF  = Y0 - front_gap;                 // inside face of the drawer front
+XW  = handle_wall_gap;                // inside face of the right wall
 YR = [Y0 + rail_inset + rail_w / 2, Y1 - rail_inset - rail_w / 2];
 
 // Tallest point of any spatula (from drawer floor)
@@ -324,6 +339,22 @@ module spatulas(which = "all", lift = 0) {
         translate([0, sy(i), base_t + lift]) rotate([-lean_deg, 0, 0]) spatula_local(i, which);
 }
 
+// ========================= drawer context (preview only) =============
+module drawer_floor() translate([XW - drawer_inner_w, YF, -3]) cube([drawer_inner_w, 260, 3]);
+module drawer_walls() {
+    translate([XW, YF - 12, -3]) cube([12, 272, drawer_clearance + 3]);                          // right wall
+    translate([XW - drawer_inner_w, YF - 12, -3]) cube([drawer_inner_w + 12, 12, drawer_clearance + 3]); // box front
+}
+module drawer_tray()   // black cutlery tray
+    translate([XW - tray_w, YF + front_to_tray, 0]) cube([tray_w, 240, 50]);
+module drawer_bamboo() // bamboo organizer
+    translate([XW - drawer_inner_w, YF + front_to_bamboo, 0]) cube([drawer_inner_w - tray_w - 4, 200, 60]);
+module drawer_bowl()
+    translate([XW - zone_length - 72, YF + 78, 0]) difference() {
+        cylinder(d = 145, h = 72, $fn = 72);
+        translate([0, 0, 3]) cylinder(d = 139, h = 80, $fn = 72);
+    }
+
 // ========================= report ====================================
 for (i = [0:N-1])
     echo(str("RACK slot ", i + 1, " [", nm(i), "]  blade slot Y=", sy(i),
@@ -340,7 +371,12 @@ if (SPAT_TOP > drawer_clearance)
     echo(str("RACK WARNING: spatulas stand ", SPAT_TOP, " mm tall but the drawer clearance is ",
              drawer_clearance, " mm. Increase lean_deg."));
 if (-TIP > zone_length) echo("RACK WARNING: spatulas are longer than zone_length.");
-if (Y1 - Y0 > zone_depth) echo("RACK WARNING: rack is deeper than zone_depth.");
+if (Y1 - Y0 + front_gap > zone_depth)
+    echo(str("RACK WARNING: rack (", Y1 - Y0, " mm + ", front_gap, " mm gap) is deeper than the ",
+             zone_depth, " mm in front of the tray."));
+echo(str("RACK depth spare in front of the tray = ", zone_depth - (Y1 - Y0) - front_gap, " mm"));
+echo(str("RACK blade tips reach ", -TIP + handle_wall_gap, " mm from the right wall (glass bowl at ",
+         zone_length, " mm)"));
 if (bx0 < SHORT_TIP + 10)
     echo("RACK WARNING: the shortest blade does not fully cover the blade cradle - shorten blade_cradle_len.");
 if (hx0 < -min([for (i = [0:N-1]) hl(i)]) + 5)
@@ -366,4 +402,9 @@ else if (part == "test_fit")        test_fit();
 else if (part == "spatulas")        spatulas();
 else if (part == "spatula_steel")   spatulas("steel");
 else if (part == "spatula_handles") spatulas("handle");
+else if (part == "drawer_floor")    drawer_floor();
+else if (part == "drawer_walls")    drawer_walls();
+else if (part == "drawer_tray")     drawer_tray();
+else if (part == "drawer_bamboo")   drawer_bamboo();
+else if (part == "drawer_bowl")     drawer_bowl();
 else if (part == "clash")           intersection() { rack(); spatulas(lift = 0.05); }

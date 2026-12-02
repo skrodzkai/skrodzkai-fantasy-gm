@@ -1,14 +1,14 @@
 # Spatula drawer rack
 
-A 3D-printable insert that stores spatulas **standing on edge** in a kitchen drawer, so they
-sit side by side about 21 mm apart instead of piled flat.
+A 3D-printable insert that stores spatulas **standing on edge** in a kitchen drawer, side by
+side about 22 mm apart instead of piled flat.
 
-> **Status: v1 concept.** Every spatula and drawer size below was **estimated from one photo**,
-> using the meat mallet and OXO corkscrew in the photo for scale. Measure before printing the
-> full rack; see [What to measure](#what-to-measure). The model is fully parametric, so changing
-> the numbers and re-exporting takes seconds.
+> **Status: v2.** The drawer layout and spatula lengths come from tape-measure photos
+> (2026-12-02). **Blade width, handle width and neck offset are still estimates.** Print
+> `stl/test_fit.stl` first, or send those three numbers; see [Still needed](#still-needed).
+> The model is fully parametric, so updating it takes seconds.
 
-![Rack with spatulas](renders/01_hero_with_spatulas.png)
+![Rack in the drawer](renders/07_in_drawer.png)
 
 ## How it works
 
@@ -20,78 +20,90 @@ sit side by side about 21 mm apart instead of piled flat.
 
 ![End view](renders/03_end_view.png)
 
-Slot order (front of the drawer first) in v1:
+Slot order, front of the drawer first. This matches the mock-up in your photos:
 
-| Slot | Spatula (from the photo) | Blade slot | Handle slot |
+| Slot | Spatula | Blade slot | Handle slot |
 |---|---|---|---|
-| 1 | Dark scraper (straight handle) | Y = 0 | Y = 0 |
-| 2 | Angled-tip offset spatula | Y = 12 | Y = 37 (offset toward the back) |
-| 3 | Slotted offset spatula | Y = 32.7 | Y = 57.7 |
-| 4 | Round-tip offset spatula | Y = 53.4 | Y = 78.4 |
+| 1 | Scraper (straight handle) | Y = 0 | Y = 0 |
+| 2 | Angled-tip offset spatula | Y = 12 | Y = 34 (offset toward the back) |
+| 3 | Slotted offset spatula | Y = 34.5 | Y = 56.5 |
+| 4 | Round-tip offset spatula | Y = 57 | Y = 79 |
 
-Put the offset spatulas in with their **handles shifted toward the back of the drawer**. Any
-offset spatula can be flipped over to face either way.
+Put the offset spatulas in with their **handles jogging toward the back of the drawer**, the
+way they sat naturally in your mock-up.
 
-## Sizes (v1, estimated)
+## Fit in your drawer (v2)
 
-* Rack footprint: **232 × 109 mm**; rack height about 34 mm.
-* With spatulas in place, the space used is about **415 mm long × 109 mm deep**. Blades
-  stand about **59 mm** tall.
-* Separate parts: blade cradle 109 × 34 × 60 mm, handle cradle 109 × 33 × 50 mm,
-  rails 146 × 14 × 4 mm. These fit any common printer.
-* Plastic: about 135 cm³ of solid model, roughly **130–170 g of PLA** (the parts are mostly
-  thin walls). Your slicer gives the real number.
+![Top view in the drawer](renders/06_in_drawer_top.png)
 
-![Top view](renders/04_top_view.png)
+Measured from your photos:
+
+| Measurement | Value |
+|---|---|
+| Drawer inside width | ~22.3 in (566 mm) |
+| Free depth in front of the black tray | ~4.65 in at the right wall, ~5.0 in mid-tray |
+| Free depth in front of the bamboo organizer | ~6.1 in |
+| Right wall to glass bowl | ~16 in |
+| Drawer side-wall height | ~4 in (102 mm). Confirm the tape was on the drawer floor. |
+| Offset spatulas | ~12.6 in overall: blade ~7.25 in, neck ~1.3 in, handle ~4 in, ~⅝ in thick |
+
+Result:
+
+* **Rack: 180 × 108 mm (7.1 × 4.2 in), about 39 mm tall.** It sits against the drawer front
+  and leaves **8.5 mm spare** before the black tray at its tightest point (~17 mm mid-tray).
+* Spatulas stand about 68 mm (2.7 in) tall, well under the 4 in side walls.
+* The blade tips reach about 12.7 in from the right wall. The glass bowl at 16 in is clear,
+  but **the blue Chefmate clip (currently 11–16 in from the right wall) needs a new spot.**
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `spatula_rack.scad` | Parametric source (OpenSCAD 2021.01+). All sizes are in the `SPATULAS` table and the Customizer panel. |
+| `spatula_rack.scad` | Parametric source (OpenSCAD 2021.01+). All sizes are in the `SPATULAS` table and the Customizer panel. Drawer measurements are under "Drawer". |
 | `stl/test_fit.stl` | **Print this first.** 10 mm thick slices of both cradles (about 20–30 min). Drop each spatula into its slot to check widths and handle heights. |
-| `stl/blade_cradle.stl` | Blade cradle, oriented to print standing on end. |
-| `stl/handle_cradle.stl` | Handle cradle, oriented to print standing on end. |
-| `stl/rail.stl` | One rail. **Print 2.** |
-| `stl/plate.stl` | All four parts laid out on one plate (146 × 117 mm). |
-| `stl/one_piece.stl` | The whole rack as one piece, printed base-down. Needs a bed at least 232 mm long. |
+| `stl/one_piece.stl` | The whole rack as one piece (180 × 108 mm). This is the simplest option for most printers. |
+| `stl/blade_cradle.stl`, `stl/handle_cradle.stl`, `stl/rail.stl` | Separate parts (print the rail ×2). The cradles are oriented on end for maximum wall strength. |
+| `stl/plate.stl` | All separate parts laid out on one plate. |
 | `renders/` | Preview images and the measuring guide. |
 | `tools/build.sh` | Re-exports every STL, prints a size report, and runs a collision check between the rack and model spatulas. |
 | `tools/render.mjs` | Renders the preview PNGs (three.js in headless Chromium). |
 
 ## Printing
 
-* **No supports needed.** The cradles are exported **standing on end**, so every layer is the
-  same cross-section. This makes the slot walls much stronger than printing them upright,
-  and avoids overhangs entirely.
+* **No supports needed.** Print `one_piece.stl` flat as exported. Alternatively, print the
+  separate cradles standing on end, as exported: every layer is the same cross-section, so
+  the slot walls are strongest that way.
 * PLA works well in a drawer. Use PETG if hot or wet utensils go straight back in.
-* 0.2 mm layers, 3 walls, 15–20 % infill.
-* Dovetail clearance is 0.2 mm per side (`fit_clear`). Go to 0.25 if the rails are too tight
-  to press in, or 0.15 if they are loose.
+* 0.2 mm layers, 3 walls, 15–20 % infill. Plastic is about 145 cm³ of solid model, roughly
+  **130–170 g** (mostly thin walls); your slicer gives the real number.
+* Dovetail clearance is 0.2 mm per side (`fit_clear`). Use 0.25 if the rails are too tight,
+  or 0.15 if they are loose.
 
 ![Print layout](renders/05_print_plate.png)
 
-## Assembly
+## Assembly (separate parts)
 
 1. Lay the two rails in the drawer, parallel, with the dovetail ends pointing left and right.
 2. Lower the blade cradle (narrow slots) onto the left ends and the handle cradle onto the
    right ends, so the dovetails drop into the sockets underneath.
-3. Drop the spatulas in: blade into the left cradle, handle into the right cradle.
+3. Push the rack against the drawer front, with the handle cradle toward the right wall.
+4. Drop the spatulas in: blade into the left cradle, handle into the right cradle.
 
-## What to measure
+## Still needed
 
 ![Measuring guide](renders/00_measuring_guide.png)
 
-For each spatula (if your three offset spatulas are the same size, measure one):
-1. overall length, 2. blade length, 3. blade width, 4. handle length,
-5. height of the **top** of the handle above the counter when the spatula lies flat,
-6. handle width (seen from above) and thickness (seen from the side).
+Measure one offset spatula and the scraper:
 
-For the drawer:
-* **A.** the free space for the rack, left-to-right and front-to-back.
-* **B.** the height clearance. Quickest test: stand the widest spatula on edge in the drawer
-  and slowly close it.
-* **C.** your printer model and filament.
+* **3. Blade width** at the widest point. This becomes the height when standing; v2 assumes
+  2.5 in.
+* **5. Top of the handle above the counter**, with the spatula lying flat. This sets the
+  sideways shift of the handle slot; v2 assumes ~1.2 in.
+* **6a. Handle width** seen from above, with it lying flat. Together with the blade width,
+  this sets the saddle height; v2 assumes ~0.95 in.
+
+Also confirm that the ~4 in drawer height was measured from the drawer floor. In the photos,
+the tape's hook looked like it might be resting on the wooden-handled tool.
 
 ## Customising
 
@@ -103,9 +115,10 @@ tools/build.sh                      # export all STLs + report + collision check
 tools/build.sh -D 'lean_deg=20'     # example: lean every spatula 20° for a shallow drawer
 ```
 
-Useful knobs: `lean_deg` (tilt every spatula if the drawer is too shallow), `blade_clear` /
-`handle_clear` (slot looseness), `min_pitch`, `blade_cradle_len` / `handle_cradle_len`.
-A negative `crank` shifts that handle toward the front instead of the back.
+Useful knobs: `lean_deg`, `blade_clear` / `handle_clear` (slot looseness), `min_pitch`,
+`blade_cradle_len` / `handle_cradle_len`, and the drawer measurements (`front_to_tray`,
+`zone_length`, `drawer_clearance`), which drive the warnings and the drawer preview. A
+negative `crank` shifts that handle toward the front instead of the back.
 
 To re-render the previews, run `npm i three` somewhere, then
 `THREE_DIR=/path/to/node_modules/three node tools/render.mjs`.

@@ -16,7 +16,7 @@ for p in blade_cradle handle_cradle rail one_piece test_fit plate; do
 done
 
 # preview meshes (drawer coordinates) used by tools/render.mjs
-for p in rack blade_cradle_in_place handle_cradle_in_place spatula_steel spatula_handles; do
+for p in rack blade_cradle_in_place handle_cradle_in_place spatula_steel spatula_handles drawer_floor drawer_walls drawer_tray drawer_bamboo drawer_bowl; do
   openscad -q -o "$PREV/$p.stl" -D "part=\"$p\"" "${@}" "$SCAD"
 done
 
