@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#f4f1ea;overflow:hidden}canvas{display:block}
+#label{position:absolute;left:18px;top:14px;font:600 20px/1.3 system-ui,sans-serif;color:#2b2b2b}
+#sub{position:absolute;left:18px;top:42px;font:14px/1.3 system-ui,sans-serif;color:#555}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="label"></div><div id="sub"></div>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const q = new URLSearchParams(location.search);
+const view = JSON.parse(q.get('view'));
+document.getElementById('label').textContent = view.title || '';
+document.getElementById('sub').textContent = view.subtitle || '';
+
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf4f1ea);
+
+const MATS = {
+  rack:   new THREE.MeshStandardMaterial({ color: 0x4f9e95, roughness: 0.55, metalness: 0.0 }),
+  steel:  new THREE.MeshStandardMaterial({ color: 0xc7ccd1, roughness: 0.32, metalness: 0.75 }),
+  handle: new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.55, metalness: 0.05 }),
+  print:  new THREE.MeshStandardMaterial({ color: 0x4f9e95, roughness: 0.55 }),
+};
+
+// lights
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8a98f, 1.25));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-250, -350, 600);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -600, right: 600, top: 600, bottom: -600, near: 10, far: 2000 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.7);
+fill.position.set(400, 300, 250);
+scene.add(fill);
+// environment for metal reflections
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0xdedad2);
+const envLight = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+envLight.position.set(0, 0, 300); envScene.add(envLight);
+scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+// floor + grid (50 mm squares)
+const floorW = 1000;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(floorW, floorW),
+  new THREE.MeshStandardMaterial({ color: view.floorColor ?? 0xe9e5dc, roughness: 0.95 }));
+floor.position.set(view.floorCenter?.[0] ?? -200, view.floorCenter?.[1] ?? 40, -0.05);
+floor.receiveShadow = true;
+scene.add(floor);
+if (view.grid !== false) {
+  const grid = new THREE.GridHelper(floorW, floorW / 50, 0xbdb6a6, 0xd3cdbf);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.copy(floor.position); grid.position.z = 0.02;
+  scene.add(grid);
+}
+
+const loader = new STLLoader();
+const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
+
+const group = new THREE.Group();
+scene.add(group);
+for (const m of view.meshes) {
+  const geom = await load(m.url);
+  geom.computeVertexNormals();
+  const mat = MATS[m.mat].clone();
+  if (m.opacity !== undefined) { mat.transparent = true; mat.opacity = m.opacity; }
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  if (m.offset) mesh.position.set(...m.offset);
+  group.add(mesh);
+  if (m.edges) {
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geom, 25),
+      new THREE.LineBasicMaterial({ color: m.edgeColor ?? 0x24524c, transparent: true, opacity: 0.55 }));
+    if (m.offset) e.position.set(...m.offset);
+    group.add(e);
+  }
+}
+
+// camera
+const target = new THREE.Vector3(...view.target);
+let camera;
+if (view.ortho) {
+  const h = view.ortho, w = h * W / H;
+  camera = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, 5000);
+} else {
+  camera = new THREE.PerspectiveCamera(view.fov ?? 30, W / H, 1, 5000);
+}
+camera.up.set(...(view.up ?? [0, 0, 1]));
+camera.position.set(...view.cam);
+camera.lookAt(target);
+
+renderer.render(scene, camera);
+window.__done = true;
+</script>
+</body>
+</html>

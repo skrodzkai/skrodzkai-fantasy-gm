@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#c2410c"/>
+    </marker>
+    <style>
+      .dim { stroke:#c2410c; stroke-width:2; fill:none; marker-start:url(#a); marker-end:url(#a); }
+      .ext { stroke:#c2410c; stroke-width:1; stroke-dasharray:4 3; }
+      .lbl { fill:#c2410c; font-weight:700; font-size:22px; }
+      .txt { fill:#333; font-size:17px; }
+      .h1  { fill:#222; font-weight:700; font-size:26px; }
+      .h2  { fill:#222; font-weight:700; font-size:19px; }
+      .steel { fill:#cfd4d8; stroke:#7b8288; stroke-width:1.5; }
+      .hdl { fill:#262626; }
+      .counter { fill:#e7e1d4; }
+    </style>
+  </defs>
+  <rect width="1200" height="860" fill="#faf8f3"/>
+  <text x="30" y="44" class="h1">What to measure (mm or inches - either is fine)</text>
+  <text x="30" y="72" class="txt">Do this for each spatula. Your three offset spatulas look like a matched set, so if they are the same size, measure one.</text>
+
+  <!-- ===== Panel 1: side view, lying flat ===== -->
+  <text x="30" y="118" class="h2">1 - Lay it flat on the counter and look from the side</text>
+  <rect x="30" y="300" width="1140" height="26" class="counter"/>
+  <!-- blade (on counter) -->
+  <rect x="80" y="292" width="430" height="8" class="steel"/>
+  <!-- neck rising -->
+  <polygon points="510,292 510,300 600,242 600,234" class="steel"/>
+  <!-- handle raised -->
+  <rect x="600" y="214" width="300" height="40" rx="8" class="hdl"/>
+  <circle cx="660" cy="234" r="4" fill="#9aa"/><circle cx="750" cy="234" r="4" fill="#9aa"/><circle cx="840" cy="234" r="4" fill="#9aa"/>
+
+  <!-- overall length -->
+  <line x1="80" y1="150" x2="900" y2="150" class="dim"/>
+  <line x1="80" y1="155" x2="80" y2="288" class="ext"/><line x1="900" y1="155" x2="900" y2="210" class="ext"/>
+  <text x="440" y="142" class="lbl">1  overall length</text>
+  <!-- blade length -->
+  <line x1="80" y1="350" x2="510" y2="350" class="dim"/>
+  <line x1="80" y1="304" x2="80" y2="360" class="ext"/><line x1="510" y1="304" x2="510" y2="360" class="ext"/>
+  <text x="215" y="380" class="lbl">2  blade length</text>
+  <!-- handle length -->
+  <line x1="600" y1="190" x2="900" y2="190" class="dim"/>
+  <line x1="600" y1="195" x2="600" y2="210" class="ext"/>
+  <text x="660" y="182" class="lbl">4  handle length</text>
+  <!-- handle rise -->
+  <line x1="960" y1="214" x2="960" y2="298" class="dim"/>
+  <line x1="905" y1="214" x2="975" y2="214" class="ext"/>
+  <text x="975" y="250" class="lbl">5  top of handle</text>
+  <text x="975" y="274" class="txt">height above the counter</text>
+  <!-- handle thickness -->
+  <line x1="580" y1="214" x2="580" y2="254" class="dim" />
+  <text x="470" y="226" class="lbl">6b</text>
+  <text x="430" y="248" class="txt">handle thickness</text>
+
+  <!-- ===== Panel 2: top view ===== -->
+  <text x="30" y="438" class="h2">2 - Look from above</text>
+  <rect x="80" y="470" width="430" height="110" rx="14" class="steel"/>
+  <polygon points="510,505 600,515 600,535 510,545" class="steel"/>
+  <rect x="600" y="505" width="300" height="40" rx="8" class="hdl"/>
+  <line x1="50" y1="470" x2="50" y2="580" class="dim"/>
+  <text x="62" y="610" class="lbl">3  blade width (widest point)</text>
+  <line x1="930" y1="505" x2="930" y2="545" class="dim"/>
+  <line x1="905" y1="505" x2="940" y2="505" class="ext"/><line x1="905" y1="545" x2="940" y2="545" class="ext"/>
+  <text x="950" y="522" class="lbl">6a  handle width</text>
+  <text x="950" y="546" class="txt">(seen from above)</text>
+
+  <!-- ===== Panel 3: drawer ===== -->
+  <text x="30" y="668" class="h2">3 - The drawer</text>
+  <text x="30" y="700" class="txt"><tspan class="lbl" font-size="20">A</tspan>  Free space where the rack goes: left-to-right and front-to-back</text>
+  <text x="30" y="728" class="txt">      (I assumed the open area at the front, right of the glass bowl.)</text>
+  <text x="30" y="762" class="txt"><tspan class="lbl" font-size="20">B</tspan>  Height: drawer floor up to the bottom of the cabinet frame above it. Quickest test: stand the</text>
+  <text x="30" y="790" class="txt">      widest spatula on its edge in the drawer and slowly close it. Tell me if it clears.</text>
+  <text x="30" y="828" class="txt"><tspan class="lbl" font-size="20">C</tspan>  Your printer model (bed size) and filament (PLA / PETG).</text>
+</svg>
