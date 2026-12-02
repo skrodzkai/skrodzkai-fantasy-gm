@@ -62,7 +62,7 @@ trough_t = 1.0;
 // Slot wall (fin) thickness
 fin_t = 2.6;
 // Fin height above the drawer floor
-fin_h = 42;
+fin_h = 55;
 // The first slot's front fin stays low so it clears the drawer-pull screws
 front_fin_h = 15;
 // Lead-in chamfer on the top inside edge of each fin

@@ -58,7 +58,7 @@ const VIEWS = {
     cam: [-283, 110, 900], target: [-283, 110, 0], up: [0, 1, 0], ortho: 420, grid: false, floorColor: 0xb98b5e,
   },
   '03_comb': {
-    title: 'The comb (3 x 3.9 in, 1.65 in tall)',
+    title: 'The comb (3 x 3.9 in, 2.2 in tall)',
     subtitle: 'Front slot (low front fin) = 4 in turner, then scraper, then the two 3 in turners. Grid = 50 mm.',
     meshes: [{ url: M + 'comb_in_place.stl', mat: 'rack', edges: true }],
     cam: [-90, -140, 170], target: [-221, 50, 15], fov: 32, floorCenter: [-220, 60],

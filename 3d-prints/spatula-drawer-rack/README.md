@@ -56,13 +56,15 @@ handle) as "slide until it clears", just as you did in the mock-up.
 
 ![The comb](renders/03_comb.png)
 
-* **Comb: 76 × 100 × 42 mm (3 × 3.9 × 1.65 in).** It fits any printer.
+* **Comb: 76 × 100 × 55 mm (3 × 3.9 × 2.2 in).** It fits any printer. The slot walls are 55 mm
+  tall: about ¾ of the 3 in blades' height and over half the 4 in blade's, so one comb in the middle
+  holds everything upright.
 * **Print `stl/comb.stl` standing on end, as exported. No supports needed.** Every layer is the
   same cross-section, so the slot walls come out as strong as possible. If you prefer
   base-down, `stl/comb_flat.stl` also prints without supports.
 * PLA is fine in a drawer. Use PETG if hot or wet spatulas go straight back in.
-* 0.2 mm layers, 3 walls, 15–20 % infill. It's about 76 cm³ of mostly thin walls, so roughly
-  **70–90 g** of filament and a couple of hours; your slicer gives the real numbers.
+* 0.2 mm layers, 3 walls, 15–20 % infill. It's about 94 cm³ of mostly thin walls, so roughly
+  **90–115 g** of filament and a couple of hours; your slicer gives the real numbers.
 * Slots are blade thickness + 3 mm. If they feel loose or tight after the test slice, change
   `gap_clear`.
 
