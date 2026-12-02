@@ -69,6 +69,6 @@
   <text x="30" y="700" class="txt"><tspan class="lbl" font-size="20">A</tspan>  Free space where the rack goes: left-to-right and front-to-back</text>
   <text x="30" y="728" class="txt">      (I assumed the open area at the front, right of the glass bowl.)</text>
   <text x="30" y="762" class="txt"><tspan class="lbl" font-size="20">B</tspan>  Height: drawer floor up to the bottom of the cabinet frame above it. Quickest test: stand the</text>
-  <text x="30" y="790" class="txt">      widest spatula on its edge in the drawer and slowly close it. (I read ~4 in - was the tape on the floor?)</text>
+  <text x="30" y="790" class="txt">      widest spatula on its edge in the drawer and slowly close it. (Done: 4.25 in usable.)</text>
   <text x="30" y="828" class="txt"><tspan class="lbl" font-size="20">C</tspan>  Your printer model (bed size) and filament (PLA / PETG).</text>
 </svg>

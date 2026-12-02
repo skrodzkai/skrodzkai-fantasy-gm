@@ -27,8 +27,8 @@
 part = "assembled"; // [assembled:Preview - rack with ghost spatulas, rack:Rack only (as it sits in the drawer), blade_cradle:PRINT - blade cradle, handle_cradle:PRINT - handle cradle, rail:PRINT - one rail (print 2), one_piece:PRINT - whole rack as one piece, plate:PRINT - all parts on one plate, test_fit:PRINT - 10 mm test slices of both cradles, spatulas:Ghost spatulas only, blade_cradle_in_place:Blade cradle in drawer position, handle_cradle_in_place:Handle cradle in drawer position, spatula_steel:Ghost blades only, spatula_handles:Ghost handles only, clash:CHECK - rack/spatula overlap (must be empty)]
 
 /* [Drawer - measured 2026-12-02 from tape photos] */
-// Height from the drawer floor to the top of the drawer side walls (~4 in)
-drawer_clearance = 102;
+// Usable height inside the drawer (4.25 in, confirmed by you)
+drawer_clearance = 108;
 // Inside width of the drawer, left wall to right wall (~22.3 in)
 drawer_inner_w = 566;
 // Free depth in front of the black tray, measured at the right wall (~4.65 in; ~5.0 in mid-tray)

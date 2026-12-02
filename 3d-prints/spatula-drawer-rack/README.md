@@ -44,14 +44,15 @@ Measured from your photos:
 | Free depth in front of the black tray | ~4.65 in at the right wall, ~5.0 in mid-tray |
 | Free depth in front of the bamboo organizer | ~6.1 in |
 | Right wall to glass bowl | ~16 in |
-| Drawer side-wall height | ~4 in (102 mm). Confirm the tape was on the drawer floor. |
+| Usable drawer height | 4.25 in (108 mm), confirmed |
 | Offset spatulas | ~12.6 in overall: blade ~7.25 in, neck ~1.3 in, handle ~4 in, ~⅝ in thick |
 
 Result:
 
 * **Rack: 180 × 108 mm (7.1 × 4.2 in), about 39 mm tall.** It sits against the drawer front
   and leaves **8.5 mm spare** before the black tray at its tightest point (~17 mm mid-tray).
-* Spatulas stand about 68 mm (2.7 in) tall, well under the 4 in side walls.
+* Spatulas stand about 68 mm (2.7 in) tall, well under the 4.25 in usable height. Blades up to
+  about 4 in wide would still fit standing upright.
 * The blade tips reach about 12.7 in from the right wall. The glass bowl at 16 in is clear,
   but **the blue Chefmate clip (currently 11–16 in from the right wall) needs a new spot.**
 
@@ -101,9 +102,6 @@ Measure one offset spatula and the scraper:
   sideways shift of the handle slot; v2 assumes ~1.2 in.
 * **6a. Handle width** seen from above, with it lying flat. Together with the blade width,
   this sets the saddle height; v2 assumes ~0.95 in.
-
-Also confirm that the ~4 in drawer height was measured from the drawer floor. In the photos,
-the tape's hook looked like it might be resting on the wooden-handled tool.
 
 ## Customising
 
