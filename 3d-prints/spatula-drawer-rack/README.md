@@ -1,122 +1,100 @@
-# Spatula drawer rack
+# Spatula drawer comb
 
-A 3D-printable insert that stores spatulas **standing on edge** in a kitchen drawer, side by
-side about 22 mm apart instead of piled flat.
+A small 3D-printed comb that holds four spatulas **standing on edge** along the front of a
+kitchen drawer, in the layout from your mock-up (2026-12-02).
 
-> **Status: v2.** The drawer layout and spatula lengths come from tape-measure photos
-> (2026-12-02). **Blade width, handle width and neck offset are still estimates.** Print
-> `stl/test_fit.stl` first, or send those three numbers; see [Still needed](#still-needed).
-> The model is fully parametric, so updating it takes seconds.
+> **Status: v3.** This version is built from your tape-measure photos and the layout you
+> chose. Print `stl/test_fit.stl` (a 10 mm slice, about 15–20 min) to check the slot fit
+> before printing the full comb.
 
-![Rack in the drawer](renders/07_in_drawer.png)
+![The comb in your drawer](renders/01_in_drawer.png)
 
 ## How it works
 
-| Part | What it does |
-|---|---|
-| **Blade cradle** (left) | Narrow slots. Each blade stands on its long edge on the base, held upright by two thin walls with lead-in chamfers. |
-| **Handle cradle** (right) | Wider U-slots with a raised floor ("saddle") that holds each handle at its natural height. Each handle slot is **shifted sideways by that spatula's neck offset**. This lets offset spatulas pack tightly, because the crank no longer forces wide gaps. |
-| **Rails ×2** | Flat bars with dovetail ends. Lay them in the drawer and press the cradles down onto them. They lock the cradles at the right spacing with no glue or screws. |
+One comb sits in the strip along the drawer front, at the spot where all four blades overlap.
+Each blade stands on its edge in its own slot, and the handles splay freely, as in your
+mock-up. **The handles need no support:** each spatula's balance point sits over its blade
+(about 6.5 in from the tip on the 3 in turners, about 5.5 in on the 4 in turner). The comb
+only has to stop the blades tipping sideways.
 
-![End view](renders/03_end_view.png)
-
-Slot order, front of the drawer first. This matches the mock-up in your photos:
-
-| Slot | Spatula | Blade slot | Handle slot |
+| Slot (front → back) | Spatula | Handle points | Slot centre from drawer front |
 |---|---|---|---|
-| 1 | Scraper (straight handle) | Y = 0 | Y = 0 |
-| 2 | Angled-tip offset spatula | Y = 12 | Y = 34 (offset toward the back) |
-| 3 | Slotted offset spatula | Y = 34.5 | Y = 56.5 |
-| 4 | Round-tip offset spatula | Y = 57 | Y = 79 |
+| 1 | 4 in turner | right wall (swings toward the back) | 10 mm |
+| 2 | Scraper | left, toward the bowl | 41 mm |
+| 3 | 3 in turner | left (swings toward the back) | 69 mm |
+| 4 | 3 in turner, perforated | left (swings toward the back) | 94 mm |
 
-Put the offset spatulas in with their **handles jogging toward the back of the drawer**, the
-way they sat naturally in your mock-up.
+* Slot 1's front fin is only 15 mm tall, so it clears the drawer-pull screws on the inside of
+  the front.
+* Each blade stands on a **1 mm floor**. The 4 in blade tops out at **102.6 mm** under your
+  **108 mm (4.25 in)** usable height, leaving **5.4 mm (~7/32 in)** of headroom.
 
-## Fit in your drawer (v2)
+![End view](renders/04_end_view.png)
 
-![Top view in the drawer](renders/06_in_drawer_top.png)
+## Placing it
 
-Measured from your photos:
+![Top view in the drawer](renders/02_in_drawer_top.png)
 
-| Measurement | Value |
+1. Put the comb **against the drawer front**, with its right end **about 7¼ in from the
+   right wall** (the left end lands about 10¼ in from the wall). It sits in front of the black
+   tray with about 18 mm to spare.
+2. **4 in turner** goes in the front slot, handle toward the right wall. Its tip ends up
+   about 13¼ in from the right wall.
+3. **Scraper** goes in slot 2, handle toward the bowl, with the tip about 6¼ in from the
+   right wall.
+4. **3 in turners** go in slots 3 and 4, handles toward the bowl, with the tips about 3¼ in
+   from the right wall. That keeps the blade tips just clear of the 4 in turner's handle as
+   it swings back.
+5. **Push the glass bowl against the left wall.** The front 3 in turner's handle ends very
+   close to the bowl.
+
+The previews and fit checks use spatula shapes measured from your photos. The handle angles
+are approximate, so treat the two tight spots above (bowl, and 3 in tips vs the 4 in
+handle) as "slide until it clears", just as you did in the mock-up.
+
+## Size and printing
+
+![The comb](renders/03_comb.png)
+
+* **Comb: 76 × 100 × 42 mm (3 × 3.9 × 1.65 in).** It fits any printer.
+* **Print `stl/comb.stl` standing on end, as exported. No supports needed.** Every layer is the
+  same cross-section, so the slot walls come out as strong as possible. If you prefer
+  base-down, `stl/comb_flat.stl` also prints without supports.
+* PLA is fine in a drawer. Use PETG if hot or wet spatulas go straight back in.
+* 0.2 mm layers, 3 walls, 15–20 % infill. It's about 76 cm³ of mostly thin walls, so roughly
+  **70–90 g** of filament and a couple of hours; your slicer gives the real numbers.
+* Slots are blade thickness + 3 mm. If they feel loose or tight after the test slice, change
+  `gap_clear`.
+
+![Print orientation](renders/05_print.png)
+
+## Measurements used
+
+| Item | Value |
 |---|---|
-| Drawer inside width | ~22.3 in (566 mm) |
+| Usable drawer height | 4.25 in (108 mm) |
 | Free depth in front of the black tray | ~4.65 in at the right wall, ~5.0 in mid-tray |
 | Free depth in front of the bamboo organizer | ~6.1 in |
-| Right wall to glass bowl | ~16 in |
-| Usable drawer height | 4.25 in (108 mm), confirmed |
-| Offset spatulas | ~12.6 in overall: blade ~7.25 in, neck ~1.3 in, handle ~4 in, ~⅝ in thick |
-
-Result:
-
-* **Rack: 180 × 108 mm (7.1 × 4.2 in), about 39 mm tall.** It sits against the drawer front
-  and leaves **8.5 mm spare** before the black tray at its tightest point (~17 mm mid-tray).
-* Spatulas stand about 68 mm (2.7 in) tall, well under the 4.25 in usable height. Blades up to
-  about 4 in wide would still fit standing upright.
-* The blade tips reach about 12.7 in from the right wall. The glass bowl at 16 in is clear,
-  but **the blue Chefmate clip (currently 11–16 in from the right wall) needs a new spot.**
+| 4 in turner | blade 4 × ~6.6 in, handle rises ~4.5 in when lying flat |
+| 3 in turners | blade 3 × ~8.2 in, ~13.6 in overall, handle rises ~2.2–2.5 in |
+| Scraper | blade ~4.4 in long, 4 in wide at the tip tapering to ~1.3 in; straight handle; ~9.2 in overall |
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `spatula_rack.scad` | Parametric source (OpenSCAD 2021.01+). All sizes are in the `SPATULAS` table and the Customizer panel. Drawer measurements are under "Drawer". |
-| `stl/test_fit.stl` | **Print this first.** 10 mm thick slices of both cradles (about 20–30 min). Drop each spatula into its slot to check widths and handle heights. |
-| `stl/one_piece.stl` | The whole rack as one piece (180 × 108 mm). This is the simplest option for most printers. |
-| `stl/blade_cradle.stl`, `stl/handle_cradle.stl`, `stl/rail.stl` | Separate parts (print the rail ×2). The cradles are oriented on end for maximum wall strength. |
-| `stl/plate.stl` | All separate parts laid out on one plate. |
-| `renders/` | Preview images and the measuring guide. |
-| `tools/build.sh` | Re-exports every STL, prints a size report, and runs a collision check between the rack and model spatulas. |
-| `tools/render.mjs` | Renders the preview PNGs (three.js in headless Chromium). |
-
-## Printing
-
-* **No supports needed.** Print `one_piece.stl` flat as exported. Alternatively, print the
-  separate cradles standing on end, as exported: every layer is the same cross-section, so
-  the slot walls are strongest that way.
-* PLA works well in a drawer. Use PETG if hot or wet utensils go straight back in.
-* 0.2 mm layers, 3 walls, 15–20 % infill. Plastic is about 145 cm³ of solid model, roughly
-  **130–170 g** (mostly thin walls); your slicer gives the real number.
-* Dovetail clearance is 0.2 mm per side (`fit_clear`). Use 0.25 if the rails are too tight,
-  or 0.15 if they are loose.
-
-![Print layout](renders/05_print_plate.png)
-
-## Assembly (separate parts)
-
-1. Lay the two rails in the drawer, parallel, with the dovetail ends pointing left and right.
-2. Lower the blade cradle (narrow slots) onto the left ends and the handle cradle onto the
-   right ends, so the dovetails drop into the sockets underneath.
-3. Push the rack against the drawer front, with the handle cradle toward the right wall.
-4. Drop the spatulas in: blade into the left cradle, handle into the right cradle.
-
-## Still needed
-
-![Measuring guide](renders/00_measuring_guide.png)
-
-Measure one offset spatula and the scraper:
-
-* **3. Blade width** at the widest point. This becomes the height when standing; v2 assumes
-  2.5 in.
-* **5. Top of the handle above the counter**, with the spatula lying flat. This sets the
-  sideways shift of the handle slot; v2 assumes ~1.2 in.
-* **6a. Handle width** seen from above, with it lying flat. Together with the blade width,
-  this sets the saddle height; v2 assumes ~0.95 in.
-
-## Customising
-
-Edit the `SPATULAS` table near the top of `spatula_rack.scad`. There is one row per slot,
-front of the drawer first. Then run:
+| `spatula_rack.scad` | Parametric source (OpenSCAD 2021.01+). Edit the `SLOTS` table (slot positions and blade thicknesses) and the Customizer values (`comb_len`, `fin_h`, `trough_t`, `gap_clear`, placement). `SPATS` only drives the previews and fit checks. |
+| `stl/comb.stl` | **The part to print** (oriented on end). |
+| `stl/comb_flat.stl` | Same comb, oriented base-down. |
+| `stl/test_fit.stl` | 10 mm slice for checking the slot fit. |
+| `renders/` | Preview images. |
+| `tools/build.sh` | Re-exports the STLs, prints a size report, and runs three fit checks: comb vs spatulas, spatula vs spatula, and spatulas vs tray, organizer, bowl, walls and ceiling. |
+| `tools/render.mjs` | Renders the previews (three.js in headless Chromium). |
 
 ```bash
-tools/build.sh                      # export all STLs + report + collision check
-tools/build.sh -D 'lean_deg=20'     # example: lean every spatula 20° for a shallow drawer
+tools/build.sh                         # export STLs + report + fit checks
+tools/build.sh -D 'comb_len=90'        # example override
+THREE_DIR=/path/to/node_modules/three node tools/render.mjs   # re-render previews
 ```
 
-Useful knobs: `lean_deg`, `blade_clear` / `handle_clear` (slot looseness), `min_pitch`,
-`blade_cradle_len` / `handle_cradle_len`, and the drawer measurements (`front_to_tray`,
-`zone_length`, `drawer_clearance`), which drive the warnings and the drawer preview. A
-negative `crank` shifts that handle toward the front instead of the back.
-
-To re-render the previews, run `npm i three` somewhere, then
-`THREE_DIR=/path/to/node_modules/three node tools/render.mjs`.
+Earlier versions (v1 two-cradle rack, v2) are in the git history.

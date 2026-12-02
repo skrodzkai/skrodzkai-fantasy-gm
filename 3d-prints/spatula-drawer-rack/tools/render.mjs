@@ -30,12 +30,11 @@ const port = server.address().port;
 
 const M = '/renders/mesh/';
 const S = '/stl/';
-const rackWithSpatulas = [
-  { url: M + 'rack.stl', mat: 'rack', edges: true },
+const combWithSpatulas = [
+  { url: M + 'comb_in_place.stl', mat: 'rack', edges: true },
   { url: M + 'spatula_steel.stl', mat: 'steel' },
   { url: M + 'spatula_handles.stl', mat: 'handle' },
 ];
-
 const drawer = [
   { url: M + 'drawer_floor.stl', mat: 'liner' },
   { url: M + 'drawer_walls.stl', mat: 'wood', opacity: 0.6 },
@@ -43,53 +42,42 @@ const drawer = [
   { url: M + 'drawer_bamboo.stl', mat: 'bamboo' },
   { url: M + 'drawer_bowl.stl', mat: 'glass' },
 ];
+const noWalls = drawer.filter((m) => !m.url.includes('walls'));
+
 const VIEWS = {
-  '01_hero_with_spatulas': {
-    title: 'Spatula drawer rack - v2 (drawer measured; blade width still estimated)',
-    subtitle: 'Blades stand on edge in the left cradle; handles rest in offset saddles on the right. Grid = 50 mm.',
-    meshes: rackWithSpatulas,
-    cam: [60, -260, 330], target: [-150, 40, 10], fov: 34,
+  '01_in_drawer': {
+    title: 'Spatula comb - v3, your layout',
+    subtitle: 'One comb holds all four blades on edge; the handles splay freely like your mock-up (walls hidden).',
+    meshes: [...noWalls, ...combWithSpatulas],
+    cam: [-470, -300, 430], target: [-200, 70, 0], fov: 36, grid: false, floorColor: 0xb98b5e,
   },
-  '02_rack_only': {
-    title: 'Rack only',
-    subtitle: 'Blade cradle (left) + handle cradle (right) + two dovetail rails. Grid = 50 mm.',
-    meshes: [{ url: M + 'rack.stl', mat: 'rack', edges: true }],
-    cam: [30, -220, 250], target: [-115, 45, 8], fov: 32,
+  '02_in_drawer_top': {
+    title: 'Top view in your drawer (drawer front at the bottom, right wall at the right)',
+    subtitle: 'Comb sits 7.2-10.2 in from the right wall, against the drawer front. Bowl pushed to the left wall.',
+    meshes: [...drawer, ...combWithSpatulas],
+    cam: [-283, 110, 900], target: [-283, 110, 0], up: [0, 1, 0], ortho: 420, grid: false, floorColor: 0xb98b5e,
   },
-  '03_end_view': {
-    title: 'End view of the handle cradle',
-    subtitle: 'Each handle slot is shifted sideways by the neck offset, so the offset spatulas pack ~22.5 mm apart.',
+  '03_comb': {
+    title: 'The comb (3 x 3.9 in, 1.65 in tall)',
+    subtitle: 'Front slot (low front fin) = 4 in turner, then scraper, then the two 3 in turners. Grid = 50 mm.',
+    meshes: [{ url: M + 'comb_in_place.stl', mat: 'rack', edges: true }],
+    cam: [-90, -140, 170], target: [-221, 50, 15], fov: 32, floorCenter: [-220, 60],
+  },
+  '04_end_view': {
+    title: 'End view (looking from the right wall)',
+    subtitle: 'Blades stand on a 1 mm floor: the 4 in blade tops out at 102.6 mm, under the 108 mm (4.25 in) ceiling.',
     meshes: [
-      { url: M + 'handle_cradle_in_place.stl', mat: 'rack', edges: true },
-      { url: M + 'spatula_steel.stl', mat: 'steel' },
-      { url: M + 'spatula_handles.stl', mat: 'handle', opacity: 0.55 },
+      { url: M + 'drawer_ceiling.stl', mat: 'wood' },
+      { url: M + 'comb_in_place.stl', mat: 'rack', edges: true },
+      { url: M + 'spatula_steel.stl', mat: 'steel', opacity: 0.8 },
     ],
-    cam: [600, 40, 30], target: [-150, 40, 30], ortho: 100, grid: false,
+    cam: [400, 55, 60], target: [-200, 55, 60], ortho: 150, grid: false,
   },
-  '04_top_view': {
-    title: 'Top view',
-    subtitle: 'Rack footprint 180 x 108 mm; spatulas reach ~317 mm long. Grid = 50 mm.',
-    meshes: rackWithSpatulas,
-    cam: [-160, 45, 900], target: [-160, 45, 0], up: [0, 1, 0], ortho: 250,
-  },
-  '05_print_plate': {
-    title: 'Print layout - no supports needed',
-    subtitle: 'Cradles print standing on end (strongest slot walls); print the rail twice. Grid = 50 mm.',
-    meshes: [{ url: S + 'plate.stl', mat: 'print', edges: true }],
-    cam: [73, -150, 330], target: [73, 58, 15], fov: 32,
-    floorCenter: [70, 60],
-  },
-  '06_in_drawer_top': {
-    title: 'In your drawer (top view, drawer front at the bottom)',
-    subtitle: 'Measured: 4.65-5 in free in front of the black tray, 16 in from the right wall to the glass bowl.',
-    meshes: [...drawer, ...rackWithSpatulas],
-    cam: [-272, 92, 900], target: [-272, 92, 0], up: [0, 1, 0], ortho: 410, grid: false, floorColor: 0xb98b5e,
-  },
-  '07_in_drawer': {
-    title: 'In your drawer',
-    subtitle: 'Walls hidden. Handles toward the right wall, scraper at the front - like your mock-up.',
-    meshes: [...drawer.filter((m) => !m.url.includes('walls')), ...rackWithSpatulas],
-    cam: [-430, -280, 430], target: [-150, 60, 0], fov: 36, grid: false, floorColor: 0xb98b5e,
+  '05_print': {
+    title: 'Print it standing on end - no supports',
+    subtitle: 'Every layer is the same cross-section, so the slot walls are as strong as possible. ~1.5-2 h.',
+    meshes: [{ url: S + 'comb.stl', mat: 'print', edges: true }],
+    cam: [190, -150, 170], target: [50, 22, 35], fov: 32, floorCenter: [50, 40],
   },
 };
 

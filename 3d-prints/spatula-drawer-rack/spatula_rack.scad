@@ -1,404 +1,235 @@
 // =====================================================================
-//  SPATULA DRAWER RACK  -  stores spatulas standing on edge in a drawer
+//  SPATULA DRAWER COMB (v3)  -  holds spatulas standing on edge
 //  Fully parametric.  Units: millimetres.  OpenSCAD 2021.01 or newer.
 // =====================================================================
 //
-//  Axes (looking down into the drawer):
-//     X = along the spatulas: blades toward -X (left), handles toward +X (right)
-//     Y = front of the drawer (-Y) to the back (+Y)
-//     Z = up
+//  Drawer coordinates (looking down into the drawer):
+//     X = along the drawer front.  X = 0 at the RIGHT wall, negative toward the bowl.
+//     Y = 0 at the inside face of the drawer FRONT, positive toward the back.
+//     Z = 0 at the drawer floor.
 //
-//  The rack is three kinds of parts:
-//   * BLADE CRADLE  - narrow slots; each blade stands on its long edge.
-//   * HANDLE CRADLE - wider U-slots with a raised floor ("saddle") that holds
-//                     each handle at its natural height. Every handle slot is
-//                     shifted sideways by that spatula's neck offset (crank),
-//                     so offset spatulas pack tightly instead of needing
-//                     extra-wide gaps.
-//   * RAILS (x2)    - flat bars with dovetail ends that lock the two cradles
-//                     at the right spacing. No glue, no hardware.
+//  One comb sits in the strip along the drawer front, where all four blades
+//  overlap. Each blade stands on its edge in its own slot and the handles
+//  splay freely, matching the layout you chose:
 //
-//  To customise: edit the SPATULAS table (bottom of the parameter section)
-//  with your measurements, then pick a `part` and export (F6, then F7).
+//     slot 1  4" turner                handle -> right wall, swings toward the back
+//     slot 2  scraper                  handle -> left (bowl side)
+//     slot 3  3" turner                handle -> left, swings toward the back
+//     slot 4  3" turner (perforated)   handle -> left, swings toward the back
+//
+//  Each spatula's balance point sits over its blade, so the handles need no
+//  support: the comb only has to stop the blades tipping sideways.
+//
+//  The floor under each blade is only `trough_t` thick, so the 4" blade
+//  stands 102.6 mm tall in a drawer with 108 mm (4.25 in) of usable height.
 // =====================================================================
 
 /* [Output] */
 // What to render / export
-part = "assembled"; // [assembled:Preview - rack with ghost spatulas, rack:Rack only (as it sits in the drawer), blade_cradle:PRINT - blade cradle, handle_cradle:PRINT - handle cradle, rail:PRINT - one rail (print 2), one_piece:PRINT - whole rack as one piece, plate:PRINT - all parts on one plate, test_fit:PRINT - 10 mm test slices of both cradles, spatulas:Ghost spatulas only, blade_cradle_in_place:Blade cradle in drawer position, handle_cradle_in_place:Handle cradle in drawer position, spatula_steel:Ghost blades only, spatula_handles:Ghost handles only, clash:CHECK - rack/spatula overlap (must be empty)]
+part = "assembled"; // [assembled:Preview - comb + ghost spatulas, comb:PRINT - comb standing on end (recommended), comb_flat:PRINT - comb lying base-down, test_fit:PRINT - 10 mm test slice, comb_in_place:Comb in drawer position, spatulas:Ghost spatulas, spatula_steel:Ghost blades, spatula_handles:Ghost handles, drawer_floor:Drawer floor, drawer_walls:Drawer walls, drawer_tray:Black tray, drawer_bamboo:Bamboo organizer, drawer_bowl:Glass bowl, drawer_ceiling:Drawer ceiling (preview), clash:CHECK comb vs spatulas, clash_spatulas:CHECK spatula vs spatula, clash_drawer:CHECK spatulas vs drawer contents]
 
-/* [Drawer - measured 2026-12-02 from tape photos] */
-// Usable height inside the drawer (4.25 in, confirmed by you)
+/* [Drawer - measured 2026-12-02] */
+// Usable height inside the drawer (4.25 in)
 drawer_clearance = 108;
-// Inside width of the drawer, left wall to right wall (~22.3 in)
+// Inside width of the drawer (~22.3 in)
 drawer_inner_w = 566;
-// Free depth in front of the black tray, measured at the right wall (~4.65 in; ~5.0 in mid-tray)
+// Free depth in front of the black tray (~4.65 in at the right wall, ~5.0 in mid-tray)
 front_to_tray = 118;
 // Free depth in front of the bamboo organizer (~6.1 in)
 front_to_bamboo = 155;
 // Width of the black tray, from the right wall (~12.4 in)
 tray_w = 315;
-// Free length from the right wall to the glass bowl (~16 in)
-zone_length = 406;
-// Gap left between the handle ends and the right wall
-handle_wall_gap = 5;
-// Gap left between the rack and the inside of the drawer front
-front_gap = 2;
+// Glass bowl diameter (~5.5 in)
+bowl_d = 140;
+// Gap between the glass bowl and the LEFT wall (push it against the wall)
+bowl_wall_gap = 2;
+// Gap between the glass bowl and the drawer front
+bowl_front_gap = 2;
 // Printer bed size [X, Y]
 bed = [256, 256];
 
-/* [Rack geometry] */
-// Lean every spatula this many degrees from vertical (only if the drawer is too shallow)
-lean_deg = 0; // [0:1:45]
-// Thickness of the base plate (also the rail thickness)
-base_t = 4;
-// Slot wall thickness
-wall_t = 3.0;
-// Lead-in chamfer on the top inside edge of every slot wall
-chamfer = 1.6;
-// Extra width added to each blade slot (total, not per side)
-blade_clear = 3;
-// Extra width added to each handle slot (total, not per side)
-handle_clear = 2.5;
-// Blade-slot wall height as a fraction of that blade's width
-blade_wall_frac = 0.55;
-// ...but never taller than this
-blade_wall_max = 40;
-// Handle-slot wall height above the saddle
-handle_wall_h = 14;
-// Saddle sits this far below the handle so the blade always rests on the base
-handle_drop = 0.5;
-// Thickness of the saddle floor (it is hollow underneath to save plastic)
-saddle_t = 2.4;
-// Minimum spacing between neighbouring blade slots
-min_pitch = 12;
-// Length of the blade cradle (along the spatulas)
-blade_cradle_len = 60;
-// Length of the handle cradle (along the spatulas)
-handle_cradle_len = 50;
-// Gap between the blade cradle and the back edge of the shortest blade
-blade_end_margin = 12;
-// Handle cradle stops this far short of the handle ends
-handle_end_margin = 25;
-// Base plate extends this far past the outermost slot walls
-margin_y = 1.5;
+/* [Comb placement] */
+// Right end of the comb, measured from the right wall (7.2 in)
+comb_from_wall = 183;
+// Comb length along the drawer front (3 in)
+comb_len = 76;
 
-/* [Rails and joints] */
-// Rail width
-rail_w = 14;
-// Rail distance from the front/back edge of the base
-rail_inset = 3;
-// Dovetail width at the cradle face
-dt_neck = 9;
-// Dovetail length into each cradle
-dt_len = 12;
-// Clearance per side in the dovetail sockets (0.15-0.25 for most FDM printers)
-fit_clear = 0.2;
-
-/* [Test print] */
-// Length of the test slices
-test_len = 10;
+/* [Comb geometry] */
+// Base thickness between the slots
+base_t = 3;
+// Floor thickness under each blade (kept thin to save height)
+trough_t = 1.0;
+// Slot wall (fin) thickness
+fin_t = 2.6;
+// Fin height above the drawer floor
+fin_h = 42;
+// The first slot's front fin stays low so it clears the drawer-pull screws
+front_fin_h = 15;
+// Lead-in chamfer on the top inside edge of each fin
+chamfer = 1.4;
+// Slot width = blade thickness + this (total, not per side)
+gap_clear = 3;
+// Base extends this far behind the last fin
+back_margin = 1.5;
 
 /* [Hidden] */
 // ---------------------------------------------------------------------
-//  SPATULA TABLE - one row per slot, front of the drawer first.
-//  All values in mm.  Measure each spatula LYING FLAT on the counter:
-//
-//   name        label only
-//   blade_len   blade length, tip to where the neck starts
-//   blade_w     blade width (short side) - becomes its HEIGHT when standing
-//   blade_t     blade thickness (metal)
-//   neck_len    length of the neck between blade and handle
-//   crank       how far the CENTRE of the handle sits above the blade's
-//               plane (lay it flat: height of handle centre off the counter).
-//               0 = straight spatula. Negative = shift that handle toward
-//               the front instead of the back.
-//   handle_len  handle length
-//   handle_w    handle width seen from above - becomes its height when standing
-//   handle_t    handle thickness seen from the side
-//   [handle_ctr] optional: height of the handle centre above the blade's edge
-//               when standing. Default = blade_w / 2 (neck centred on blade).
-//
-//  v2 (2026-12-02): lengths and handle thickness read from your tape photos;
-//  BLADE WIDTH and CRANK are still estimates - please measure those.
+//  SLOTS - front of the drawer first.
+//    y        slot centre, measured from the inside of the drawer front
+//             (positions copied from your mock-up)
+//    blade_t  blade thickness
 // ---------------------------------------------------------------------
-//   name                     blade_len blade_w blade_t neck crank handle_len handle_w handle_t
-SPATULAS = [
-  ["Scraper (straight)",         102,    64,    1.5,   25,    0,     100,      24,     17],
-  ["Angled-tip offset spatula",  184,    64,    1.2,   33,   22,     100,      24,     17],
-  ["Slotted offset spatula",     184,    64,    1.2,   33,   22,     100,      24,     17],
-  ["Round-tip offset spatula",   184,    64,    1.2,   33,   22,     100,      24,     17],
+//   name                        y    blade_t
+SLOTS = [
+  ["4in turner",                10,   1.5],
+  ["Scraper",                   41,   1.2],
+  ["3in turner",                69,   1.2],
+  ["3in turner (perforated)",   94,   1.2],
+];
+
+// ---------------------------------------------------------------------
+//  GHOST SPATULAS - only for previews and the fit checks.
+//  Measured from your photos (2026-12-02); handle angles are approximate.
+//   slot      index into SLOTS
+//   tip       distance of the blade tip from the right wall (as in your mock-up)
+//   dir       +1 = handle points toward the right wall, -1 = toward the bowl
+//   blade     length, width at tip, width at back, corner radius
+//   neck      length, width at the handle, sideways step at the handle
+//   handle    length, swing angle (deg, toward the back), width, thickness
+//   pitch     tilt (deg); the scraper rests on its tip corner and handle end
+// ---------------------------------------------------------------------
+//         slot tip  dir  bl    w_tip  w_back r   nl  nw  no  hl   ha  hw  ht    pitch
+SPATS = [
+  [0,      338,  1,   168,  101.6, 101.6, 4,  41, 20, 15, 135, 33, 25, 16.5, 0],
+  [1,      160, -1,   112,  101.6, 33,    3,   0, 33,  0, 122,  0, 24, 16.5, 9.4],
+  [2,       82, -1,   208,  76.2,  76.2, 14,  28, 20, 12, 112, 20, 24, 16.5, 0],
+  [3,       82, -1,   208,  76.2,  76.2, 14,  28, 20, 12, 112, 20, 24, 16.5, 0],
 ];
 
 // ======================= derived values ==============================
-SP = SPATULAS;
-N  = len(SP);
-function nm(i) = SP[i][0];
-function bl(i) = SP[i][1];
-function bw(i) = SP[i][2];
-function bt(i) = SP[i][3];
-function nl(i) = SP[i][4];
-function cr(i) = SP[i][5];
-function hl(i) = SP[i][6];
-function hw(i) = SP[i][7];
-function ht(i) = SP[i][8];
-function hc(i) = len(SP[i]) > 9 ? SP[i][9] : bw(i) / 2;   // handle centre height
+N = len(SLOTS);
+function sy(i)  = SLOTS[i][1];
+function sbt(i) = SLOTS[i][2];
+function gap(i) = sbt(i) + gap_clear;
+function front_fin_y(i) = sy(i) - gap(i) / 2 - fin_t;     // front face of the slot's front fin
+function back_fin_y(i)  = sy(i) + gap(i) / 2 + fin_t;     // back face of the slot's back fin
 
-ca = cos(lean_deg);
-sa = sin(lean_deg);
+Y_BACK = back_fin_y(N - 1) + back_margin;
+X1 = -comb_from_wall;            // right end of the comb
+X0 = X1 - comb_len;              // left end of the comb
 
-function gb(i)    = bt(i) + blade_clear;                     // blade slot gap
-function gh(i)    = ht(i) + handle_clear;                    // handle slot gap
-function sad(i)   = max(0, hc(i) - hw(i) / 2 - handle_drop); // saddle height (local)
-function bwall(i) = min(blade_wall_max, blade_wall_frac * bw(i));
-function htop(i)  = sad(i) + handle_wall_h;
-
-// Spacing between consecutive slots: blade walls must not overlap, and the
-// (sideways-shifted) handle walls must not overlap. Neighbouring slots may
-// share one wall.
-function step(i) = max(min_pitch,
-                       (gb(i) / 2 + gb(i + 1) / 2 + wall_t) / ca,
-                       (gh(i) / 2 + gh(i + 1) / 2 + wall_t + cr(i) - cr(i + 1)) / ca);
-function sy(i) = i <= 0 ? 0 : sy(i - 1) + step(i - 1);       // slot origin (Y)
-
-// Local slot frame (u = sideways, v = up the blade) -> drawer (Y, Z)
-function py(i, u, v) = sy(i) + u * ca + v * sa;
-function pz(i, u, v) = base_t - u * sa + v * ca;
-
-function flat(l) = [for (a = l) for (b = a) b];
-
-BLADE_PTS  = [for (i = [0:N-1]) for (u = [-gb(i)/2 - wall_t, gb(i)/2 + wall_t])
-                for (v = [0, bwall(i)]) [py(i, u, v), pz(i, u, v)]];
-HANDLE_PTS = [for (i = [0:N-1]) for (u = [cr(i) - gh(i)/2 - wall_t, cr(i) + gh(i)/2 + wall_t])
-                for (v = [0, htop(i)]) [py(i, u, v), pz(i, u, v)]];
-ALL_PTS = concat(BLADE_PTS, HANDLE_PTS);
-
-Y0 = min([for (p = ALL_PTS) p[0]]) - margin_y;
-Y1 = max([for (p = ALL_PTS) p[0]]) + margin_y;
-ZB = max(concat([base_t], [for (p = BLADE_PTS)  p[1]]));   // blade cradle height
-ZH = max(concat([base_t], [for (p = HANDLE_PTS) p[1]]));   // handle cradle height
-
-// Along X: handle butts sit at X = 0
-hx1 = -handle_end_margin;
-hx0 = hx1 - handle_cradle_len;
-bx1 = -max([for (i = [0:N-1]) hl(i) + nl(i)]) - blade_end_margin;
-bx0 = bx1 - blade_cradle_len;
-TIP = -max([for (i = [0:N-1]) hl(i) + nl(i) + bl(i)]);        // furthest blade tip
-SHORT_TIP = -min([for (i = [0:N-1]) hl(i) + nl(i) + bl(i)]);  // nearest blade tip
-RAIL_LEN = hx0 - bx1;
-zone_depth = front_to_tray;
-// Drawer reference lines in rack coordinates (preview + checks)
-YF  = Y0 - front_gap;                 // inside face of the drawer front
-XW  = handle_wall_gap;                // inside face of the right wall
-YR = [Y0 + rail_inset + rail_w / 2, Y1 - rail_inset - rail_w / 2];
-
-// Tallest point of any spatula (from drawer floor)
-SPAT_TOP = max(flat([for (i = [0:N-1]) concat(
-    [for (u = [-bt(i)/2, bt(i)/2]) pz(i, u, bw(i))],
-    [for (u = [cr(i) - ht(i)/2, cr(i) + ht(i)/2]) pz(i, u, hc(i) + hw(i)/2)])]));
-
-// ========================= 2D profiles ===============================
-module place(i) translate([sy(i), base_t]) rotate(-lean_deg) children();
-
-// Sweep a convex 2D shape straight down (so every wall is supported)
-module sweep() hull() { children(); translate([0, -1000]) children(); }
-
-// One slot wall with a lead-in chamfer on its top inside corner
-module wall_poly(cu, g, top, side) {
-    t = wall_t;
-    c = min(chamfer, t - 0.4);
-    pts = [[-g/2 - t, -base_t], [-g/2, -base_t], [-g/2, top - c], [-g/2 - c, top], [-g/2 - t, top]];
-    translate([cu, 0]) {
-        if (side < 0) polygon(pts);
-        else mirror([1, 0]) polygon(pts);
-    }
+// ========================= comb profile ==============================
+// A fin with its lead-in chamfer on the side that faces the slot
+module fin(y0, h, gap_side) {
+    c = min(chamfer, fin_t - 0.6);
+    if (gap_side > 0)   // slot is on the +Y side (front fin)
+        polygon([[y0, 0], [y0 + fin_t, 0], [y0 + fin_t, h - c], [y0 + fin_t - c, h], [y0, h]]);
+    else                // slot is on the -Y side (back fin)
+        polygon([[y0, 0], [y0 + fin_t, 0], [y0 + fin_t, h], [y0 + c, h], [y0, h - c]]);
 }
 
-module base_strip() translate([Y0, 0]) square([Y1 - Y0, base_t]);
-module upper_half() translate([Y0 - 200, 0]) square([Y1 - Y0 + 400, 1000]);
-
-module blade_profile() {
+module comb_profile() {
     difference() {
-        intersection() {
-            union() {
-                base_strip();
-                for (i = [0:N-1]) {
-                    sweep() place(i) wall_poly(0, gb(i), bwall(i), -1);
-                    sweep() place(i) wall_poly(0, gb(i), bwall(i), +1);
-                    sweep() place(i) translate([-gb(i)/2 - wall_t, -base_t])
-                                         square([gb(i) + 2 * wall_t, base_t]);
-                }
+        union() {
+            square([Y_BACK, base_t]);
+            for (i = [0:N-1]) {
+                fin(front_fin_y(i), i == 0 ? front_fin_h : fin_h, +1);
+                fin(sy(i) + gap(i) / 2, fin_h, -1);
             }
-            upper_half();
         }
-        for (i = [0:N-1]) place(i) translate([-gb(i)/2, 0]) square([gb(i), 1000]);
-    }
-}
-
-module handle_profile() {
-    difference() {
-        intersection() {
-            union() {
-                base_strip();
-                for (i = [0:N-1]) {
-                    sweep() place(i) wall_poly(cr(i), gh(i), htop(i), -1);
-                    sweep() place(i) wall_poly(cr(i), gh(i), htop(i), +1);
-                    // saddle floor: a bridge between the two walls, hollow below
-                    // (solid if it would sit almost on the base anyway)
-                    if (sad(i) - saddle_t < 3)
-                        sweep() place(i) translate([cr(i) - gh(i)/2 - wall_t, -base_t])
-                                             square([gh(i) + 2 * wall_t, sad(i) + base_t]);
-                    else
-                        place(i) translate([cr(i) - gh(i)/2 - 0.01, sad(i) - saddle_t])
-                                     square([gh(i) + 0.02, saddle_t]);
-                }
-            }
-            upper_half();
-        }
-        for (i = [0:N-1]) place(i) translate([cr(i) - gh(i)/2, sad(i)]) square([gh(i), 1000]);
+        for (i = [0:N-1]) translate([sy(i) - gap(i) / 2, trough_t]) square([gap(i), 1000]);
     }
 }
 
 // ========================= 3D parts ==================================
-// Extrude a (Y,Z) profile along +X starting at x0
-module ext_x(x0, len) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(len) children();
-
-// Dovetail outline: opens at x = 0, widens toward +x
-module dovetail2d(clr) polygon([[-0.01, -(dt_neck/2 + clr)], [dt_len + clr, -(rail_w/2 + clr)],
-                                [dt_len + clr,  rail_w/2 + clr], [-0.01,  dt_neck/2 + clr]]);
-
-module blade_cradle_raw()  ext_x(bx0, bx1 - bx0) blade_profile();
-module handle_cradle_raw() ext_x(hx0, hx1 - hx0) handle_profile();
-
-module blade_cradle() difference() {
-    blade_cradle_raw();
-    for (y = YR) translate([bx1, y, -1]) mirror([1, 0, 0])
-        linear_extrude(base_t + 1.3) dovetail2d(fit_clear);
-}
-module handle_cradle() difference() {
-    handle_cradle_raw();
-    for (y = YR) translate([hx0, y, -1]) linear_extrude(base_t + 1.3) dovetail2d(fit_clear);
-}
-
-module rail_at(y) translate([0, y, 0]) {
-    translate([bx1, -rail_w/2, 0]) cube([RAIL_LEN, rail_w, base_t]);
-    translate([bx1, 0, 0]) mirror([1, 0, 0]) linear_extrude(base_t) dovetail2d(0);
-    translate([hx0, 0, 0]) linear_extrude(base_t) dovetail2d(0);
-}
-
-module rack() {
-    blade_cradle();
-    handle_cradle();
-    for (y = YR) rail_at(y);
-}
-
-module one_piece() {
-    blade_cradle_raw();
-    handle_cradle_raw();
-    for (y = YR) translate([bx1 - 1, y - rail_w/2, 0]) cube([RAIL_LEN + 2, rail_w, base_t]);
-}
-
-// ---- print orientations: cradles stand on their end, so every layer is
-//      the same profile -> no supports and the slot walls are strongest.
-module blade_cradle_print()
-    rotate([-90, 0, 0]) rotate([0, 0, -90]) translate([-bx0, 0, 0]) blade_cradle();
-module handle_cradle_print()   // flipped so the dovetail sockets face up
-    translate([0, 0, hx1 - hx0]) mirror([0, 0, 1])
-        rotate([-90, 0, 0]) rotate([0, 0, -90]) translate([-hx0, 0, 0]) handle_cradle();
-module rail_print() translate([-bx1 + dt_len, rail_w/2, 0]) rail_at(0);
-
-module plate() {
-    translate([-Y0, 0, 0]) blade_cradle_print();
-    translate([-Y0, ZB + 8, 0]) handle_cradle_print();
-    for (k = [0, 1]) translate([0, ZB + ZH + 16 + k * (rail_w + 6), 0]) rail_print();
-}
-
-module test_fit() {
-    translate([-Y0, 0, 0]) linear_extrude(test_len) blade_profile();
-    translate([-Y0, ZB + 6, 0]) linear_extrude(test_len) handle_profile();
-}
+module comb_in_place() translate([X0, 0, 0]) rotate([90, 0, 90]) linear_extrude(comb_len) comb_profile();
+module comb_print()    linear_extrude(comb_len) comb_profile();          // on end: every layer identical
+module comb_flat()     translate([-X0, 0, 0]) comb_in_place();
+module test_fit()      linear_extrude(10) comb_profile();
 
 // ========================= ghost spatulas ============================
-module spatula_local(i, which = "all") {
-    xt = -(hl(i) + nl(i) + bl(i));   // blade tip
-    xb = -(hl(i) + nl(i));           // blade back edge
-    xh = -hl(i);                     // handle start
-    r  = min(8, bw(i) / 4);
+function sp(k, f) = SPATS[k][f];
+
+// Local frame: x along the spatula from the tip, y toward the side the handle
+// swings to, z up in the blade plane (blade centreline at z = 0).
+module spatula_local(k, which = "all") {
+    bl = sp(k,3); wt = sp(k,4); wb = sp(k,5); r = sp(k,6);
+    nl = sp(k,7); nw = sp(k,8); no = sp(k,9);
+    hl = sp(k,10); ha = sp(k,11); hw = sp(k,12); ht = sp(k,13);
+    bt = sbt(sp(k,0));
     if (which != "handle") {
-        translate([xt, 0, 0]) rotate([90, 0, 0]) linear_extrude(bt(i), center = true)
-            offset(r = r, $fn = 24) offset(delta = -r) square([bl(i), bw(i)]);
-        hull() {
-            translate([xb - 1, 0, hc(i)]) cube([2, 2, min(16, bw(i) * 0.4)], center = true);
-            translate([xh,     cr(i), hc(i)]) cube([2, 2, min(12, hw(i) * 0.6)], center = true);
+        rotate([90, 0, 0]) linear_extrude(bt, center = true)
+            offset(r = r, $fn = 24) offset(delta = -r)
+                polygon([[0, -wt/2], [bl, -wb/2], [bl, wb/2], [0, wt/2]]);
+        if (nl > 0) hull() {
+            translate([bl - 1, -bt/2, -wb/2]) cube([1, bt, wb]);
+            translate([bl + nl - 1, no - bt/2, -nw/2]) cube([1, bt, nw]);
         }
     }
     if (which != "steel")
-        translate([xh, cr(i) - ht(i)/2, hc(i) - hw(i)/2]) cube([hl(i), ht(i), hw(i)]);
-}
-module spatulas(which = "all", lift = 0) {
-    for (i = [0:N-1])
-        translate([0, sy(i), base_t + lift]) rotate([-lean_deg, 0, 0]) spatula_local(i, which);
+        translate([bl + nl, no, 0]) rotate([0, 0, ha]) translate([0, -ht/2, -hw/2]) cube([hl, ht, hw]);
 }
 
-// ========================= drawer context (preview only) =============
-module drawer_floor() translate([XW - drawer_inner_w, YF, -3]) cube([drawer_inner_w, 260, 3]);
-module drawer_walls() {
-    translate([XW, YF - 12, -3]) cube([12, 272, drawer_clearance + 3]);                          // right wall
-    translate([XW - drawer_inner_w, YF - 12, -3]) cube([drawer_inner_w + 12, 12, drawer_clearance + 3]); // box front
-}
-module drawer_tray()   // black cutlery tray
-    translate([XW - tray_w, YF + front_to_tray, 0]) cube([tray_w, 240, 50]);
-module drawer_bamboo() // bamboo organizer
-    translate([XW - drawer_inner_w, YF + front_to_bamboo, 0]) cube([drawer_inner_w - tray_w - 4, 200, 60]);
-module drawer_bowl()
-    translate([XW - zone_length - 72, YF + 78, 0]) difference() {
-        cylinder(d = 145, h = 72, $fn = 72);
-        translate([0, 0, 3]) cylinder(d = 139, h = 80, $fn = 72);
+module spatula(k, which = "all", lift = 0) {
+    wt = sp(k,4); pitch = sp(k,14);
+    // turners rest on the trough floor; the pitched scraper rests on its tip corner
+    zc = (pitch == 0 ? trough_t : 0) + wt / 2 + lift;
+    translate([-sp(k,1), sy(sp(k,0)), zc]) {
+        if (sp(k,2) < 0) mirror([1, 0, 0]) pitched(wt, pitch) spatula_local(k, which);
+        else pitched(wt, pitch) spatula_local(k, which);
     }
+}
+// tilt about the lower tip corner (positive = handle end down)
+module pitched(wt, a) translate([0, 0, -wt/2]) rotate([0, a, 0]) translate([0, 0, wt/2]) children();
+
+module spatulas(which = "all", lift = 0) for (k = [0:len(SPATS)-1]) spatula(k, which, lift);
+
+// ========================= drawer context ============================
+module drawer_floor()  translate([-drawer_inner_w, 0, -3]) cube([drawer_inner_w, 260, 3]);
+module drawer_walls() {
+    translate([0, -12, -3]) cube([12, 272, drawer_clearance + 3]);                               // right wall
+    translate([-drawer_inner_w, -12, -3]) cube([drawer_inner_w + 12, 12, drawer_clearance + 3]);  // front
+}
+module drawer_tray()   translate([-tray_w, front_to_tray, 0]) cube([tray_w, 240, 50]);
+module drawer_bamboo() translate([-drawer_inner_w, front_to_bamboo, 0]) cube([drawer_inner_w - tray_w - 4, 200, 60]);
+BOWL_C = [-drawer_inner_w + bowl_wall_gap + bowl_d / 2, bowl_front_gap + bowl_d / 2];
+module drawer_bowl()
+    translate([BOWL_C[0], BOWL_C[1], 0]) difference() {
+        cylinder(d = bowl_d, h = 72, $fn = 72);
+        translate([0, 0, 3]) cylinder(d = bowl_d - 6, h = 80, $fn = 72);
+    }
+module drawer_ceiling() translate([-drawer_inner_w, -12, drawer_clearance]) cube([drawer_inner_w + 12, 272, 10]);
+module drawer_contents() {
+    drawer_walls(); drawer_tray(); drawer_bamboo(); drawer_bowl(); drawer_ceiling();
+}
 
 // ========================= report ====================================
 for (i = [0:N-1])
-    echo(str("RACK slot ", i + 1, " [", nm(i), "]  blade slot Y=", sy(i),
-             "  handle slot Y=", py(i, cr(i), 0),
-             "  blade gap=", gb(i), "  handle gap=", gh(i),
-             "  saddle height above drawer floor=", pz(i, cr(i), sad(i))));
-echo(str("RACK footprint (L x D) = ", hx1 - bx0, " x ", Y1 - Y0, " mm;  blade cradle ",
-         bx1 - bx0, " x ", Y1 - Y0, " x ", ZB, ";  handle cradle ", hx1 - hx0, " x ",
-         Y1 - Y0, " x ", ZH, ";  rails ", RAIL_LEN + 2 * dt_len, " x ", rail_w, " x ", base_t));
-echo(str("RACK tallest spatula point above drawer floor = ", SPAT_TOP,
-         " mm (drawer clearance set to ", drawer_clearance, ")"));
-echo(str("RACK spatulas + rack occupy ", -TIP, " mm (L) x ", Y1 - Y0, " mm (D)"));
-if (SPAT_TOP > drawer_clearance)
-    echo(str("RACK WARNING: spatulas stand ", SPAT_TOP, " mm tall but the drawer clearance is ",
-             drawer_clearance, " mm. Increase lean_deg."));
-if (-TIP > zone_length) echo("RACK WARNING: spatulas are longer than zone_length.");
-if (Y1 - Y0 + front_gap > zone_depth)
-    echo(str("RACK WARNING: rack (", Y1 - Y0, " mm + ", front_gap, " mm gap) is deeper than the ",
-             zone_depth, " mm in front of the tray."));
-echo(str("RACK depth spare in front of the tray = ", zone_depth - (Y1 - Y0) - front_gap, " mm"));
-echo(str("RACK blade tips reach ", -TIP + handle_wall_gap, " mm from the right wall (glass bowl at ",
-         zone_length, " mm)"));
-if (bx0 < SHORT_TIP + 10)
-    echo("RACK WARNING: the shortest blade does not fully cover the blade cradle - shorten blade_cradle_len.");
-if (hx0 < -min([for (i = [0:N-1]) hl(i)]) + 5)
-    echo("RACK WARNING: the handle cradle extends past the shortest handle - shorten handle_cradle_len.");
-if (hx1 - bx0 > max(bed) || Y1 - Y0 > min(bed))
-    echo("RACK NOTE: one_piece does not fit the bed - print the cradles and rails separately.");
+    echo(str("COMB slot ", i + 1, " [", SLOTS[i][0], "]  centre ", sy(i), " mm from the drawer front,  slot width ", gap(i), " mm"));
+echo(str("COMB size (L x D x H) = ", comb_len, " x ", Y_BACK, " x ", fin_h, " mm;  sits ",
+         comb_from_wall, "-", comb_from_wall + comb_len, " mm from the right wall"));
+echo(str("COMB spare depth in front of the black tray = ", front_to_tray - Y_BACK, " mm"));
+echo(str("COMB 4in blade top = ", trough_t + sp(0,4), " mm (usable height ", drawer_clearance,
+         " mm, clearance ", drawer_clearance - trough_t - sp(0,4), " mm)"));
+for (k = [0:len(SPATS)-1]) {
+    // blade coverage of the comb along X
+    tip = -sp(k,1); bl = sp(k,3); dir = sp(k,2);
+    lo = dir > 0 ? tip : tip - bl;  hi = dir > 0 ? tip + bl : tip;
+    if (lo > X0 + 5 || hi < X1 - 5)
+        echo(str("COMB WARNING: ", SLOTS[sp(k,0)][0], " blade does not span the whole comb - slide it or the comb."));
+}
+if (Y_BACK > front_to_tray) echo("COMB WARNING: comb is deeper than the space in front of the tray.");
 
 // ========================= output ====================================
 if (part == "assembled") {
-    color("#5aa9a1") rack();
+    color("#5aa9a1") comb_in_place();
     color("#c9ced3", 0.9) spatulas("steel");
     color("#222222", 0.9) spatulas("handle");
 }
-else if (part == "rack")            rack();
-else if (part == "blade_cradle_in_place")  blade_cradle();
-else if (part == "handle_cradle_in_place") handle_cradle();
-else if (part == "blade_cradle")    blade_cradle_print();
-else if (part == "handle_cradle")   handle_cradle_print();
-else if (part == "rail")            rail_print();
-else if (part == "one_piece")       one_piece();
-else if (part == "plate")           plate();
+else if (part == "comb")            comb_print();
+else if (part == "comb_flat")       comb_flat();
 else if (part == "test_fit")        test_fit();
+else if (part == "comb_in_place")   comb_in_place();
 else if (part == "spatulas")        spatulas();
 else if (part == "spatula_steel")   spatulas("steel");
 else if (part == "spatula_handles") spatulas("handle");
@@ -407,4 +238,9 @@ else if (part == "drawer_walls")    drawer_walls();
 else if (part == "drawer_tray")     drawer_tray();
 else if (part == "drawer_bamboo")   drawer_bamboo();
 else if (part == "drawer_bowl")     drawer_bowl();
-else if (part == "clash")           intersection() { rack(); spatulas(lift = 0.05); }
+else if (part == "drawer_ceiling")  drawer_ceiling();
+else if (part == "clash")           intersection() { comb_in_place(); spatulas(lift = 0.05); }
+else if (part == "clash_spatulas")
+    for (a = [0:len(SPATS)-2], b = [a+1:len(SPATS)-1])
+        intersection() { spatula(a, lift = 0.05); spatula(b, lift = 0.05); }
+else if (part == "clash_drawer")    intersection() { drawer_contents(); spatulas(lift = 0.05); }

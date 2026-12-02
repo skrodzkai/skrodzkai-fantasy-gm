@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Export every printable part (and the preview meshes) from spatula_rack.scad.
+# Export the printable comb (and preview meshes) from spatula_rack.scad and run fit checks.
 # Usage: tools/build.sh [extra openscad -D overrides...]
-#   e.g. tools/build.sh -D 'lean_deg=20'
+#   e.g. tools/build.sh -D 'comb_len=90'
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SCAD=spatula_rack.scad
@@ -9,29 +9,32 @@ OUT=stl
 PREV=renders/mesh
 mkdir -p "$OUT" "$PREV"
 
-
-# printable parts (already in print orientation)
-for p in blade_cradle handle_cradle rail one_piece test_fit plate; do
+# printable parts
+for p in comb comb_flat test_fit; do
   openscad -q -o "$OUT/$p.stl" -D "part=\"$p\"" "${@}" "$SCAD"
 done
 
 # preview meshes (drawer coordinates) used by tools/render.mjs
-for p in rack blade_cradle_in_place handle_cradle_in_place spatula_steel spatula_handles drawer_floor drawer_walls drawer_tray drawer_bamboo drawer_bowl; do
+for p in comb_in_place spatula_steel spatula_handles drawer_floor drawer_walls drawer_tray drawer_bamboo drawer_bowl drawer_ceiling; do
   openscad -q -o "$PREV/$p.stl" -D "part=\"$p\"" "${@}" "$SCAD"
 done
 
 # report
 TMPCSG="$(mktemp --suffix=.csg)"
-openscad -o "$TMPCSG" -D 'part="rack"' "${@}" "$SCAD" 2>&1 | { grep 'RACK' || true; } | sed 's/^ECHO: //; s/"//g'
+openscad -o "$TMPCSG" -D 'part="comb_in_place"' "${@}" "$SCAD" 2>&1 | { grep 'COMB' || true; } | sed 's/^ECHO: //; s/"//g'
 rm -f "$TMPCSG"
 
-# interference check: the rack and the ghost spatulas must not overlap
-TMPCLASH="$(mktemp --suffix=.stl)"
-CLASH_LOG="$(openscad -o "$TMPCLASH" -D 'part="clash"' "${@}" "$SCAD" 2>&1 || true)"
-if [[ "$CLASH_LOG" == *"Current top level object is empty"* ]]; then
-  echo "CLASH CHECK: OK - no overlap between rack and spatulas"
-else
-  echo "CLASH CHECK: FAILED - rack overlaps a spatula (see $TMPCLASH)"
-fi
-rm -f "$TMPCLASH"
+# fit checks: each intersection must be empty
+check() {  # $1 = part, $2 = description, rest = overrides
+  local tmp; tmp="$(mktemp --suffix=.stl)"
+  local log; log="$(openscad -o "$tmp" -D "part=\"$1\"" "${@:3}" "$SCAD" 2>&1 || true)"
+  if [[ "$log" == *"Current top level object is empty"* ]]; then
+    echo "CHECK OK   - $2"
+  else
+    echo "CHECK FAIL - $2 (overlap saved to $tmp)"
+  fi
+}
+check clash          "comb does not touch any spatula" "${@}"
+check clash_spatulas "spatulas do not touch each other" "${@}"
+check clash_drawer   "spatulas clear the tray, organizer, bowl, walls and ceiling" "${@}"
 ls -l "$OUT"
