@@ -99,4 +99,16 @@ tools/build.sh -D 'comb_len=90'        # example override
 THREE_DIR=/path/to/node_modules/three node tools/render.mjs   # re-render previews
 ```
 
+### Rebuilding on a Mac
+
+```bash
+brew install --cask openscad          # once
+git fetch origin claude/3d-spatula-drawer-organizer-hkpt1o
+git checkout claude/3d-spatula-drawer-organizer-hkpt1o
+cd 3d-prints/spatula-drawer-rack
+tools/build.sh                        # finds OpenSCAD.app automatically; or set OPENSCAD=...
+```
+
+You only need this to change the design. The STLs in `stl/` are ready to slice as-is.
+
 Earlier versions (v1 two-cradle rack, v2) are in the git history.
